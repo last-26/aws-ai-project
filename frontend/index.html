@@ -3,88 +3,102 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doc QA - AI Document Assistant</title>
+    <title>Doc QA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #f5f7fa;
-            color: #1a1a2e;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #f8f9fb;
+            color: #1e1e2e;
             min-height: 100vh;
         }
 
-        .container {
-            max-width: 720px;
-            margin: 0 auto;
-            padding: 40px 20px;
+        /* --- Header --- */
+        .topbar {
+            background: #fff;
+            border-bottom: 1px solid #e8e8ee;
+            padding: 16px 32px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
         }
 
-        header {
-            text-align: center;
-            margin-bottom: 40px;
-        }
-
-        header h1 {
-            font-size: 28px;
+        .topbar .logo {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
             font-weight: 700;
-            color: #1a1a2e;
-        }
-
-        header p {
-            color: #6b7280;
-            margin-top: 8px;
             font-size: 15px;
         }
 
-        .card {
-            background: #fff;
-            border-radius: 12px;
-            padding: 28px;
-            margin-bottom: 20px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        .topbar h1 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
         }
 
-        .card h2 {
-            font-size: 16px;
-            font-weight: 600;
-            margin-bottom: 16px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .step-num {
-            background: #4f46e5;
-            color: #fff;
-            width: 24px;
-            height: 24px;
-            border-radius: 50%;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
+        .topbar .subtitle {
+            color: #9ca3af;
             font-size: 13px;
+            margin-left: 4px;
+        }
+
+        /* --- Layout --- */
+        .layout {
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 0;
+            height: calc(100vh - 65px);
+        }
+
+        /* --- Left Panel --- */
+        .left-panel {
+            background: #fff;
+            border-right: 1px solid #e8e8ee;
+            padding: 28px 24px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .section-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: #9ca3af;
+            margin-bottom: 10px;
         }
 
         /* Drop zone */
         .drop-zone {
-            border: 2px dashed #d1d5db;
-            border-radius: 10px;
-            padding: 40px 20px;
+            border: 2px dashed #ddd;
+            border-radius: 12px;
+            padding: 32px 16px;
             text-align: center;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.25s ease;
             position: relative;
         }
 
         .drop-zone:hover, .drop-zone.dragover {
-            border-color: #4f46e5;
-            background: #eef2ff;
+            border-color: #6366f1;
+            background: #f5f3ff;
         }
 
         .drop-zone.has-file {
             border-color: #10b981;
             background: #ecfdf5;
+            border-style: solid;
         }
 
         .drop-zone input[type="file"] {
@@ -94,23 +108,57 @@
             cursor: pointer;
         }
 
-        .drop-zone .icon {
-            font-size: 36px;
-            margin-bottom: 8px;
+        .drop-icon {
+            width: 44px;
+            height: 44px;
+            margin: 0 auto 10px;
+            background: #f3f4f6;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.25s;
+        }
+
+        .drop-icon svg {
+            width: 22px;
+            height: 22px;
+            color: #6b7280;
+            transition: color 0.25s;
+        }
+
+        .drop-zone:hover .drop-icon,
+        .drop-zone.dragover .drop-icon {
+            background: #ede9fe;
+        }
+
+        .drop-zone:hover .drop-icon svg,
+        .drop-zone.dragover .drop-icon svg {
+            color: #6366f1;
+        }
+
+        .drop-zone.has-file .drop-icon {
+            background: #d1fae5;
+        }
+
+        .drop-zone.has-file .drop-icon svg {
+            color: #059669;
         }
 
         .drop-zone .label {
-            font-size: 15px;
+            font-size: 13px;
             color: #6b7280;
+            line-height: 1.5;
         }
 
         .drop-zone .label strong {
-            color: #4f46e5;
+            color: #6366f1;
+            cursor: pointer;
         }
 
         .file-info {
-            margin-top: 12px;
-            font-size: 14px;
+            margin-top: 8px;
+            font-size: 13px;
             color: #059669;
             font-weight: 500;
         }
@@ -121,121 +169,247 @@
             align-items: center;
             justify-content: center;
             gap: 6px;
-            padding: 10px 20px;
+            padding: 10px 18px;
             border: none;
-            border-radius: 8px;
-            font-size: 14px;
+            border-radius: 10px;
+            font-size: 13px;
             font-weight: 600;
+            font-family: inherit;
             cursor: pointer;
-            transition: all 0.15s;
+            transition: all 0.2s ease;
             width: 100%;
         }
 
         .btn:disabled {
-            opacity: 0.5;
+            opacity: 0.4;
             cursor: not-allowed;
+            transform: none !important;
         }
 
         .btn-primary {
-            background: #4f46e5;
+            background: linear-gradient(135deg, #6366f1, #7c3aed);
             color: #fff;
+            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
         }
 
         .btn-primary:hover:not(:disabled) {
-            background: #4338ca;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
         }
 
-        .btn-success {
-            background: #059669;
-            color: #fff;
+        .btn-primary:active:not(:disabled) {
+            transform: translateY(0);
         }
 
-        .btn-success:hover:not(:disabled) {
-            background: #047857;
+        /* Divider */
+        .divider {
+            height: 1px;
+            background: #eee;
+            margin: 4px 0;
         }
 
-        /* Input */
+        /* Question section */
+        .question-section {
+            transition: opacity 0.3s ease, filter 0.3s ease;
+        }
+
+        .question-section.disabled {
+            opacity: 0.35;
+            pointer-events: none;
+            filter: grayscale(0.5);
+        }
+
         .input-group {
             display: flex;
-            gap: 10px;
+            gap: 8px;
         }
 
         .input-group input {
             flex: 1;
             padding: 10px 14px;
-            border: 1.5px solid #d1d5db;
-            border-radius: 8px;
-            font-size: 14px;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 13px;
+            font-family: inherit;
             outline: none;
-            transition: border-color 0.15s;
+            transition: all 0.2s ease;
+            background: #fafafa;
         }
 
         .input-group input:focus {
-            border-color: #4f46e5;
+            border-color: #6366f1;
+            background: #fff;
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.08);
         }
 
         .input-group .btn {
             width: auto;
             flex-shrink: 0;
+            padding: 10px 20px;
+        }
+
+        .btn-ask {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(5, 150, 105, 0.25);
+        }
+
+        .btn-ask:hover:not(:disabled) {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 14px rgba(5, 150, 105, 0.35);
         }
 
         /* Status */
         .status {
-            margin-top: 14px;
-            padding: 10px 14px;
+            margin-top: 12px;
+            padding: 9px 12px;
             border-radius: 8px;
-            font-size: 13px;
-            display: none;
-        }
-
-        .status.info {
-            background: #eef2ff;
-            color: #4338ca;
-            display: block;
-        }
-
-        .status.success {
-            background: #ecfdf5;
-            color: #047857;
-            display: block;
-        }
-
-        .status.error {
-            background: #fef2f2;
-            color: #b91c1c;
-            display: block;
-        }
-
-        .status.loading {
-            background: #fffbeb;
-            color: #92400e;
-            display: block;
-        }
-
-        /* Answer box */
-        .answer-box {
-            margin-top: 16px;
-            padding: 16px;
-            background: #f9fafb;
-            border: 1px solid #e5e7eb;
-            border-radius: 10px;
-            font-size: 14px;
-            line-height: 1.7;
-            white-space: pre-wrap;
-            display: none;
-        }
-
-        .answer-box.visible {
-            display: block;
-        }
-
-        .answer-label {
             font-size: 12px;
+            font-weight: 500;
+            display: none;
+            animation: fadeSlideIn 0.25s ease;
+        }
+
+        .status.info    { background: #eef2ff; color: #4338ca; display: block; }
+        .status.success { background: #ecfdf5; color: #047857; display: block; }
+        .status.error   { background: #fef2f2; color: #b91c1c; display: block; }
+        .status.loading { background: #fffbeb; color: #92400e; display: block; }
+
+        /* --- Right Panel --- */
+        .right-panel {
+            background: #f8f9fb;
+            padding: 32px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .answer-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .answer-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .answer-header .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #d1d5db;
+            transition: background 0.3s;
+        }
+
+        .answer-header .dot.active {
+            background: #10b981;
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+        }
+
+        .answer-header span {
+            font-size: 11px;
             font-weight: 600;
-            color: #6b7280;
             text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 8px;
+            letter-spacing: 0.8px;
+            color: #9ca3af;
+        }
+
+        /* Empty state */
+        .empty-state {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #c4c8d0;
+            text-align: center;
+            gap: 12px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .empty-state svg {
+            width: 56px;
+            height: 56px;
+            opacity: 0.4;
+        }
+
+        .empty-state p {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        /* Answer content */
+        .answer-content {
+            display: none;
+            animation: fadeSlideIn 0.4s ease;
+        }
+
+        .answer-content.visible {
+            display: block;
+        }
+
+        .answer-text {
+            font-size: 15px;
+            line-height: 1.85;
+            color: #2d2d3a;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            letter-spacing: -0.1px;
+        }
+
+        .answer-meta {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid #eee;
+            font-size: 11px;
+            color: #b0b5bf;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .answer-meta svg {
+            width: 13px;
+            height: 13px;
+        }
+
+        /* Thinking indicator */
+        .thinking {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            padding: 20px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .thinking.visible {
+            display: flex;
+        }
+
+        .thinking-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .thinking-dots span {
+            width: 6px;
+            height: 6px;
+            background: #6366f1;
+            border-radius: 50%;
+            animation: bounce 1.2s ease infinite;
+        }
+
+        .thinking-dots span:nth-child(2) { animation-delay: 0.15s; }
+        .thinking-dots span:nth-child(3) { animation-delay: 0.3s; }
+
+        .thinking-label {
+            font-size: 13px;
+            color: #9ca3af;
+            font-weight: 500;
         }
 
         /* Spinner */
@@ -249,48 +423,120 @@
             animation: spin 0.6s linear infinite;
         }
 
+        /* Animations */
         @keyframes spin { to { transform: rotate(360deg); } }
 
-        /* Disabled section */
-        .card.disabled {
-            opacity: 0.45;
-            pointer-events: none;
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to   { opacity: 1; }
+        }
+
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-6px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 860px) {
+            .layout {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+            .left-panel {
+                border-right: none;
+                border-bottom: 1px solid #e8e8ee;
+            }
+            .right-panel {
+                min-height: 50vh;
+            }
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Doc QA</h1>
-            <p>PDF yukle, yapay zekaya sor</p>
-        </header>
 
-        <!-- Step 1: Upload -->
-        <div class="card" id="uploadCard">
-            <h2><span class="step-num">1</span> PDF Yukle</h2>
-            <div class="drop-zone" id="dropZone">
-                <input type="file" id="fileInput" accept=".pdf">
-                <div class="icon">&#128196;</div>
-                <div class="label">PDF dosyasini <strong>surukle birak</strong> veya tiklayarak sec</div>
-                <div class="file-info" id="fileInfo"></div>
+    <!-- Top bar -->
+    <div class="topbar">
+        <div class="logo">Q</div>
+        <h1>Doc QA</h1>
+        <span class="subtitle">AI Document Assistant</span>
+    </div>
+
+    <div class="layout">
+
+        <!-- Left: Upload & Question -->
+        <div class="left-panel">
+
+            <!-- Upload -->
+            <div>
+                <div class="section-label">Belge Yukle</div>
+                <div class="drop-zone" id="dropZone">
+                    <input type="file" id="fileInput" accept=".pdf">
+                    <div class="drop-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+                        </svg>
+                    </div>
+                    <div class="label">PDF dosyasini <strong>surukle birak</strong> veya tiklayarak sec</div>
+                    <div class="file-info" id="fileInfo"></div>
+                </div>
+                <div style="margin-top: 12px;">
+                    <button class="btn btn-primary" id="uploadBtn" disabled>Yukle</button>
+                </div>
+                <div class="status" id="uploadStatus"></div>
             </div>
-            <div style="margin-top: 14px;">
-                <button class="btn btn-primary" id="uploadBtn" disabled>Yukle</button>
+
+            <div class="divider"></div>
+
+            <!-- Question -->
+            <div class="question-section disabled" id="querySection">
+                <div class="section-label">Soru Sor</div>
+                <div class="input-group">
+                    <input type="text" id="questionInput" placeholder="Belge hakkinda bir soru yaz...">
+                    <button class="btn btn-ask" id="askBtn" disabled>Sor</button>
+                </div>
+                <div class="status" id="queryStatus"></div>
             </div>
-            <div class="status" id="uploadStatus"></div>
         </div>
 
-        <!-- Step 2: Ask -->
-        <div class="card disabled" id="queryCard">
-            <h2><span class="step-num">2</span> Soru Sor</h2>
-            <div class="input-group">
-                <input type="text" id="questionInput" placeholder="Belge hakkinda bir soru yaz...">
-                <button class="btn btn-success" id="askBtn" disabled>Sor</button>
+        <!-- Right: Answer -->
+        <div class="right-panel">
+            <div class="answer-header">
+                <div class="dot" id="statusDot"></div>
+                <span>Yanit</span>
             </div>
-            <div class="status" id="queryStatus"></div>
-            <div class="answer-box" id="answerBox">
-                <div class="answer-label">Yanit</div>
-                <div id="answerText"></div>
+
+            <div class="answer-area">
+                <!-- Empty state -->
+                <div class="empty-state" id="emptyState">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 8.25h9m-9 3H12m-9.75 1.51c0 1.6 1.123 2.994 2.707 3.227 1.087.16 2.185.283 3.293.369V21l4.076-4.076a1.526 1.526 0 011.037-.443 48.282 48.282 0 005.68-.494c1.584-.233 2.707-1.626 2.707-3.228V6.741c0-1.602-1.123-2.995-2.707-3.228A48.394 48.394 0 0012 3c-2.392 0-4.744.175-7.043.513C3.373 3.746 2.25 5.14 2.25 6.741v6.018z" />
+                    </svg>
+                    <p>PDF yukleyip soru sordugunda<br>yanit burada gorunecek</p>
+                </div>
+
+                <!-- Thinking -->
+                <div class="thinking" id="thinking">
+                    <div class="thinking-dots">
+                        <span></span><span></span><span></span>
+                    </div>
+                    <span class="thinking-label">Dusunuyor...</span>
+                </div>
+
+                <!-- Answer -->
+                <div class="answer-content" id="answerContent">
+                    <div class="answer-text" id="answerText"></div>
+                    <div class="answer-meta" id="answerMeta">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span id="answerTime"></span>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -298,38 +544,40 @@
     <script>
         const API = "https://8tl8lxr403.execute-api.eu-central-1.amazonaws.com/prod";
 
-        const dropZone = document.getElementById("dropZone");
-        const fileInput = document.getElementById("fileInput");
-        const fileInfo = document.getElementById("fileInfo");
-        const uploadBtn = document.getElementById("uploadBtn");
-        const uploadStatus = document.getElementById("uploadStatus");
-        const queryCard = document.getElementById("queryCard");
-        const questionInput = document.getElementById("questionInput");
-        const askBtn = document.getElementById("askBtn");
-        const queryStatus = document.getElementById("queryStatus");
-        const answerBox = document.getElementById("answerBox");
-        const answerText = document.getElementById("answerText");
+        const $ = id => document.getElementById(id);
+
+        const dropZone      = $("dropZone");
+        const fileInput      = $("fileInput");
+        const fileInfo       = $("fileInfo");
+        const uploadBtn      = $("uploadBtn");
+        const uploadStatus   = $("uploadStatus");
+        const querySection   = $("querySection");
+        const questionInput  = $("questionInput");
+        const askBtn         = $("askBtn");
+        const queryStatus    = $("queryStatus");
+        const emptyState     = $("emptyState");
+        const thinking       = $("thinking");
+        const answerContent  = $("answerContent");
+        const answerText     = $("answerText");
+        const statusDot      = $("statusDot");
+        const answerTime     = $("answerTime");
 
         let selectedFile = null;
         let currentDocId = null;
 
         // --- Drag & Drop ---
-        dropZone.addEventListener("dragover", (e) => {
+        dropZone.addEventListener("dragover", e => {
             e.preventDefault();
             dropZone.classList.add("dragover");
         });
 
-        dropZone.addEventListener("dragleave", () => {
-            dropZone.classList.remove("dragover");
-        });
+        dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
 
-        dropZone.addEventListener("drop", (e) => {
+        dropZone.addEventListener("drop", e => {
             e.preventDefault();
             dropZone.classList.remove("dragover");
             const file = e.dataTransfer.files[0];
-            if (file && file.type === "application/pdf") {
-                selectFile(file);
-            }
+            if (file && file.type === "application/pdf") selectFile(file);
         });
 
         fileInput.addEventListener("change", () => {
@@ -354,7 +602,6 @@
             setStatus(uploadStatus, "Presigned URL aliniyor...", "loading");
 
             try {
-                // 1. Get presigned URL
                 const presignRes = await fetch(`${API}/upload`, {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
@@ -369,7 +616,6 @@
                 const { upload_url, document_id } = await presignRes.json();
                 currentDocId = document_id;
 
-                // 2. Upload to S3
                 setStatus(uploadStatus, "PDF S3'e yukleniyor...", "loading");
                 const uploadRes = await fetch(upload_url, {
                     method: "PUT",
@@ -378,9 +624,7 @@
 
                 if (!uploadRes.ok) throw new Error("S3 yuklemesi basarisiz");
 
-                setStatus(uploadStatus, `Yuklendi! Belge isleniyor... (ID: ${document_id})`, "success");
-
-                // 3. Poll for document readiness
+                setStatus(uploadStatus, "Yuklendi! Belge isleniyor...", "success");
                 await pollDocumentStatus(document_id);
 
             } catch (err) {
@@ -392,7 +636,7 @@
         });
 
         async function pollDocumentStatus(docId) {
-            setStatus(uploadStatus, "Textract belgeyi isliyor, lutfen bekleyin...", "loading");
+            setStatus(uploadStatus, "Textract belgeyi isliyor...", "loading");
 
             for (let i = 0; i < 60; i++) {
                 await sleep(5000);
@@ -402,29 +646,26 @@
                     const data = await res.json();
 
                     if (res.ok && data.status === "READY") {
-                        setStatus(uploadStatus, "Belge hazir! Artik soru sorabilirsiniz.", "success");
+                        setStatus(uploadStatus, "Belge hazir! Soru sorabilirsiniz.", "success");
                         enableQuerySection();
                         return;
                     }
 
                     if (res.ok && data.status === "PROCESSING") {
-                        const elapsed = Math.floor((i + 1) * 5 / 60);
+                        const mins = Math.floor((i + 1) * 5 / 60);
                         const secs = ((i + 1) * 5) % 60;
-                        setStatus(uploadStatus, `Textract isliyor... (${elapsed}dk ${secs}sn)`, "loading");
+                        setStatus(uploadStatus, `Textract isliyor... (${mins}dk ${secs}sn)`, "loading");
                     } else if (res.status === 404) {
-                        setStatus(uploadStatus, `Belge kaydediliyor...`, "loading");
+                        setStatus(uploadStatus, "Belge kaydediliyor...", "loading");
                     } else if (res.ok && data.status === "FAILED") {
                         setStatus(uploadStatus, "Textract islemi basarisiz oldu.", "error");
                         return;
                     }
-                } catch (err) {
-                    // Network error, keep trying
-                }
+                } catch (err) { /* retry */ }
             }
 
-            // Timeout after 5 minutes — show retry button
             uploadStatus.className = "status error";
-            uploadStatus.innerHTML = 'Textract hala isliyor. <button onclick="retryPoll()" style="margin-left:8px;padding:4px 12px;border:1px solid #b91c1c;border-radius:6px;background:#fff;color:#b91c1c;cursor:pointer;font-weight:600;">Tekrar Kontrol Et</button>';
+            uploadStatus.innerHTML = 'Textract hala isliyor. <button onclick="retryPoll()" style="margin-left:8px;padding:4px 12px;border:1px solid #b91c1c;border-radius:6px;background:#fff;color:#b91c1c;cursor:pointer;font-weight:600;font-family:inherit;font-size:12px;">Tekrar Kontrol Et</button>';
         }
 
         window.retryPoll = function() {
@@ -433,7 +674,7 @@
 
         // --- Query ---
         askBtn.addEventListener("click", askQuestion);
-        questionInput.addEventListener("keydown", (e) => {
+        questionInput.addEventListener("keydown", e => {
             if (e.key === "Enter") askQuestion();
         });
 
@@ -443,8 +684,13 @@
 
             askBtn.disabled = true;
             askBtn.innerHTML = '<span class="spinner"></span>';
-            answerBox.classList.remove("visible");
-            setStatus(queryStatus, "Bedrock Claude dusunuyor...", "loading");
+            setStatus(queryStatus, "");
+            emptyState.style.display = "none";
+            answerContent.classList.remove("visible");
+            thinking.classList.add("visible");
+            statusDot.classList.remove("active");
+
+            const t0 = performance.now();
 
             try {
                 const res = await fetch(`${API}/query`, {
@@ -454,14 +700,18 @@
                 });
 
                 const data = await res.json();
-
                 if (!res.ok) throw new Error(data.error || "Sorgu basarisiz");
 
-                setStatus(queryStatus, "");
+                thinking.classList.remove("visible");
                 answerText.textContent = data.answer;
-                answerBox.classList.add("visible");
+                answerContent.classList.add("visible");
+                statusDot.classList.add("active");
+
+                const elapsed = ((performance.now() - t0) / 1000).toFixed(1);
+                answerTime.textContent = `${elapsed}s`;
 
             } catch (err) {
+                thinking.classList.remove("visible");
                 setStatus(queryStatus, `Hata: ${err.message}`, "error");
             } finally {
                 askBtn.disabled = false;
@@ -471,7 +721,7 @@
 
         // --- Helpers ---
         function enableQuerySection() {
-            queryCard.classList.remove("disabled");
+            querySection.classList.remove("disabled");
             askBtn.disabled = false;
             questionInput.focus();
         }
