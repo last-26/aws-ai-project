@@ -394,39 +394,42 @@
         async function pollDocumentStatus(docId) {
             setStatus(uploadStatus, "Textract belgeyi isliyor, lutfen bekleyin...", "loading");
 
-            for (let i = 0; i < 30; i++) {
-                await sleep(3000);
+            for (let i = 0; i < 60; i++) {
+                await sleep(5000);
 
                 try {
-                    const res = await fetch(`${API}/query`, {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({ document_id: docId, question: "test" }),
-                    });
+                    const res = await fetch(`${API}/documents?document_id=${encodeURIComponent(docId)}`);
+                    const data = await res.json();
 
-                    if (res.ok) {
+                    if (res.ok && data.status === "READY") {
                         setStatus(uploadStatus, "Belge hazir! Artik soru sorabilirsiniz.", "success");
                         enableQuerySection();
                         return;
                     }
 
-                    const data = await res.json();
-                    if (res.status === 422) {
-                        // Still processing
-                        setStatus(uploadStatus, `Textract isliyor... (${i + 1}/30)`, "loading");
+                    if (res.ok && data.status === "PROCESSING") {
+                        const elapsed = Math.floor((i + 1) * 5 / 60);
+                        const secs = ((i + 1) * 5) % 60;
+                        setStatus(uploadStatus, `Textract isliyor... (${elapsed}dk ${secs}sn)`, "loading");
                     } else if (res.status === 404) {
-                        setStatus(uploadStatus, `Belge kaydediliyor... (${i + 1}/30)`, "loading");
-                    } else {
-                        throw new Error(data.error || "Bilinmeyen hata");
+                        setStatus(uploadStatus, `Belge kaydediliyor...`, "loading");
+                    } else if (res.ok && data.status === "FAILED") {
+                        setStatus(uploadStatus, "Textract islemi basarisiz oldu.", "error");
+                        return;
                     }
                 } catch (err) {
-                    if (i === 29) {
-                        setStatus(uploadStatus, "Zaman asimi. Belge hala isleniyor olabilir, biraz sonra tekrar deneyin.", "error");
-                        enableQuerySection();
-                    }
+                    // Network error, keep trying
                 }
             }
+
+            // Timeout after 5 minutes — show retry button
+            uploadStatus.className = "status error";
+            uploadStatus.innerHTML = 'Textract hala isliyor. <button onclick="retryPoll()" style="margin-left:8px;padding:4px 12px;border:1px solid #b91c1c;border-radius:6px;background:#fff;color:#b91c1c;cursor:pointer;font-weight:600;">Tekrar Kontrol Et</button>';
         }
+
+        window.retryPoll = function() {
+            if (currentDocId) pollDocumentStatus(currentDocId);
+        };
 
         // --- Query ---
         askBtn.addEventListener("click", askQuestion);

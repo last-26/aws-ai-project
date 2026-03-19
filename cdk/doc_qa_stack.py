@@ -191,3 +191,4 @@ class DocQaStack(Stack):
         documents_resource.add_method(
             "GET", apigw.LambdaIntegration(query_handler)
         )
+        documents_resource.add_cors_preflight(allow_origins=["*"], allow_methods=["GET"])

@@ -19,6 +19,28 @@ DOCUMENT_TABLE = os.environ["DOCUMENT_TABLE"]
 @logger.inject_lambda_context
 @tracer.capture_lambda_handler
 def lambda_handler(event: dict, context: LambdaContext) -> dict:
+    http_method = event.get("httpMethod", "POST")
+
+    # GET /documents?document_id=xxx — lightweight status check
+    if http_method == "GET":
+        params = event.get("queryStringParameters") or {}
+        document_id = params.get("document_id")
+        if not document_id:
+            return _response(400, {"error": "document_id query parameter is required"})
+
+        table = dynamodb.Table(DOCUMENT_TABLE)
+        result = table.get_item(Key={"document_id": document_id})
+        item = result.get("Item")
+
+        if not item:
+            return _response(404, {"error": "Document not found"})
+
+        return _response(200, {
+            "document_id": document_id,
+            "status": item.get("status", "UNKNOWN"),
+        })
+
+    # POST /query — Q&A with Bedrock
     try:
         body = json.loads(event.get("body", "{}"))
     except json.JSONDecodeError:
