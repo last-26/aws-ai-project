@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doc QA - AI Document Assistant</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fa;
+            color: #1a1a2e;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+
+        header p {
+            color: #6b7280;
+            margin-top: 8px;
+            font-size: 15px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 28px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .step-num {
+            background: #4f46e5;
+            color: #fff;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+        }
+
+        /* Drop zone */
+        .drop-zone {
+            border: 2px dashed #d1d5db;
+            border-radius: 10px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .drop-zone:hover, .drop-zone.dragover {
+            border-color: #4f46e5;
+            background: #eef2ff;
+        }
+
+        .drop-zone.has-file {
+            border-color: #10b981;
+            background: #ecfdf5;
+        }
+
+        .drop-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .drop-zone .icon {
+            font-size: 36px;
+            margin-bottom: 8px;
+        }
+
+        .drop-zone .label {
+            font-size: 15px;
+            color: #6b7280;
+        }
+
+        .drop-zone .label strong {
+            color: #4f46e5;
+        }
+
+        .file-info {
+            margin-top: 12px;
+            font-size: 14px;
+            color: #059669;
+            font-weight: 500;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+            width: 100%;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: #4f46e5;
+            color: #fff;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #4338ca;
+        }
+
+        .btn-success {
+            background: #059669;
+            color: #fff;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #047857;
+        }
+
+        /* Input */
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1.5px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .input-group input:focus {
+            border-color: #4f46e5;
+        }
+
+        .input-group .btn {
+            width: auto;
+            flex-shrink: 0;
+        }
+
+        /* Status */
+        .status {
+            margin-top: 14px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            display: none;
+        }
+
+        .status.info {
+            background: #eef2ff;
+            color: #4338ca;
+            display: block;
+        }
+
+        .status.success {
+            background: #ecfdf5;
+            color: #047857;
+            display: block;
+        }
+
+        .status.error {
+            background: #fef2f2;
+            color: #b91c1c;
+            display: block;
+        }
+
+        .status.loading {
+            background: #fffbeb;
+            color: #92400e;
+            display: block;
+        }
+
+        /* Answer box */
+        .answer-box {
+            margin-top: 16px;
+            padding: 16px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 14px;
+            line-height: 1.7;
+            white-space: pre-wrap;
+            display: none;
+        }
+
+        .answer-box.visible {
+            display: block;
+        }
+
+        .answer-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        /* Spinner */
+        .spinner {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Disabled section */
+        .card.disabled {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Doc QA</h1>
+            <p>PDF yukle, yapay zekaya sor</p>
+        </header>
+
+        <!-- Step 1: Upload -->
+        <div class="card" id="uploadCard">
+            <h2><span class="step-num">1</span> PDF Yukle</h2>
+            <div class="drop-zone" id="dropZone">
+                <input type="file" id="fileInput" accept=".pdf">
+                <div class="icon">&#128196;</div>
+                <div class="label">PDF dosyasini <strong>surukle birak</strong> veya tiklayarak sec</div>
+                <div class="file-info" id="fileInfo"></div>
+            </div>
+            <div style="margin-top: 14px;">
+                <button class="btn btn-primary" id="uploadBtn" disabled>Yukle</button>
+            </div>
+            <div class="status" id="uploadStatus"></div>
+        </div>
+
+        <!-- Step 2: Ask -->
+        <div class="card disabled" id="queryCard">
+            <h2><span class="step-num">2</span> Soru Sor</h2>
+            <div class="input-group">
+                <input type="text" id="questionInput" placeholder="Belge hakkinda bir soru yaz...">
+                <button class="btn btn-success" id="askBtn" disabled>Sor</button>
+            </div>
+            <div class="status" id="queryStatus"></div>
+            <div class="answer-box" id="answerBox">
+                <div class="answer-label">Yanit</div>
+                <div id="answerText"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API = "https://8tl8lxr403.execute-api.eu-central-1.amazonaws.com/prod";
+
+        const dropZone = document.getElementById("dropZone");
+        const fileInput = document.getElementById("fileInput");
+        const fileInfo = document.getElementById("fileInfo");
+        const uploadBtn = document.getElementById("uploadBtn");
+        const uploadStatus = document.getElementById("uploadStatus");
+        const queryCard = document.getElementById("queryCard");
+        const questionInput = document.getElementById("questionInput");
+        const askBtn = document.getElementById("askBtn");
+        const queryStatus = document.getElementById("queryStatus");
+        const answerBox = document.getElementById("answerBox");
+        const answerText = document.getElementById("answerText");
+
+        let selectedFile = null;
+        let currentDocId = null;
+
+        // --- Drag & Drop ---
+        dropZone.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            dropZone.classList.add("dragover");
+        });
+
+        dropZone.addEventListener("dragleave", () => {
+            dropZone.classList.remove("dragover");
+        });
+
+        dropZone.addEventListener("drop", (e) => {
+            e.preventDefault();
+            dropZone.classList.remove("dragover");
+            const file = e.dataTransfer.files[0];
+            if (file && file.type === "application/pdf") {
+                selectFile(file);
+            }
+        });
+
+        fileInput.addEventListener("change", () => {
+            if (fileInput.files[0]) selectFile(fileInput.files[0]);
+        });
+
+        function selectFile(file) {
+            selectedFile = file;
+            const sizeMB = (file.size / 1024 / 1024).toFixed(1);
+            fileInfo.textContent = `${file.name} (${sizeMB} MB)`;
+            dropZone.classList.add("has-file");
+            uploadBtn.disabled = false;
+            setStatus(uploadStatus, "");
+        }
+
+        // --- Upload ---
+        uploadBtn.addEventListener("click", async () => {
+            if (!selectedFile) return;
+
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<span class="spinner"></span> Yukleniyor...';
+            setStatus(uploadStatus, "Presigned URL aliniyor...", "loading");
+
+            try {
+                // 1. Get presigned URL
+                const presignRes = await fetch(`${API}/upload`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ filename: selectedFile.name }),
+                });
+
+                if (!presignRes.ok) {
+                    const err = await presignRes.json();
+                    throw new Error(err.error || "Presigned URL alinamadi");
+                }
+
+                const { upload_url, document_id } = await presignRes.json();
+                currentDocId = document_id;
+
+                // 2. Upload to S3
+                setStatus(uploadStatus, "PDF S3'e yukleniyor...", "loading");
+                const uploadRes = await fetch(upload_url, {
+                    method: "PUT",
+                    body: selectedFile,
+                });
+
+                if (!uploadRes.ok) throw new Error("S3 yuklemesi basarisiz");
+
+                setStatus(uploadStatus, `Yuklendi! Belge isleniyor... (ID: ${document_id})`, "success");
+
+                // 3. Poll for document readiness
+                await pollDocumentStatus(document_id);
+
+            } catch (err) {
+                setStatus(uploadStatus, `Hata: ${err.message}`, "error");
+            } finally {
+                uploadBtn.innerHTML = "Yukle";
+                uploadBtn.disabled = false;
+            }
+        });
+
+        async function pollDocumentStatus(docId) {
+            setStatus(uploadStatus, "Textract belgeyi isliyor, lutfen bekleyin...", "loading");
+
+            for (let i = 0; i < 30; i++) {
+                await sleep(3000);
+
+                try {
+                    const res = await fetch(`${API}/query`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ document_id: docId, question: "test" }),
+                    });
+
+                    if (res.ok) {
+                        setStatus(uploadStatus, "Belge hazir! Artik soru sorabilirsiniz.", "success");
+                        enableQuerySection();
+                        return;
+                    }
+
+                    const data = await res.json();
+                    if (res.status === 422) {
+                        // Still processing
+                        setStatus(uploadStatus, `Textract isliyor... (${i + 1}/30)`, "loading");
+                    } else if (res.status === 404) {
+                        setStatus(uploadStatus, `Belge kaydediliyor... (${i + 1}/30)`, "loading");
+                    } else {
+                        throw new Error(data.error || "Bilinmeyen hata");
+                    }
+                } catch (err) {
+                    if (i === 29) {
+                        setStatus(uploadStatus, "Zaman asimi. Belge hala isleniyor olabilir, biraz sonra tekrar deneyin.", "error");
+                        enableQuerySection();
+                    }
+                }
+            }
+        }
+
+        // --- Query ---
+        askBtn.addEventListener("click", askQuestion);
+        questionInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") askQuestion();
+        });
+
+        async function askQuestion() {
+            const question = questionInput.value.trim();
+            if (!question || !currentDocId) return;
+
+            askBtn.disabled = true;
+            askBtn.innerHTML = '<span class="spinner"></span>';
+            answerBox.classList.remove("visible");
+            setStatus(queryStatus, "Bedrock Claude dusunuyor...", "loading");
+
+            try {
+                const res = await fetch(`${API}/query`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ document_id: currentDocId, question }),
+                });
+
+                const data = await res.json();
+
+                if (!res.ok) throw new Error(data.error || "Sorgu basarisiz");
+
+                setStatus(queryStatus, "");
+                answerText.textContent = data.answer;
+                answerBox.classList.add("visible");
+
+            } catch (err) {
+                setStatus(queryStatus, `Hata: ${err.message}`, "error");
+            } finally {
+                askBtn.disabled = false;
+                askBtn.innerHTML = "Sor";
+            }
+        }
+
+        // --- Helpers ---
+        function enableQuerySection() {
+            queryCard.classList.remove("disabled");
+            askBtn.disabled = false;
+            questionInput.focus();
+        }
+
+        function setStatus(el, msg, type) {
+            if (!msg) { el.className = "status"; el.textContent = ""; return; }
+            el.className = `status ${type}`;
+            el.textContent = msg;
+        }
+
+        function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+    </script>
+</body>
+</html>

@@ -14,7 +14,6 @@ dynamodb = boto3.resource("dynamodb")
 bedrock = boto3.client("bedrock-runtime")
 
 DOCUMENT_TABLE = os.environ["DOCUMENT_TABLE"]
-MODEL_ID = "anthropic.claude-3-sonnet-20240229-v1:0"
 
 
 @logger.inject_lambda_context
@@ -56,21 +55,19 @@ def lambda_handler(event: dict, context: LambdaContext) -> dict:
 
 def _ask_claude(document_text: str, question: str) -> str:
     """Send document text + question to Claude via Bedrock."""
-    prompt = (
-        f"You are a helpful assistant. Answer the question based only on the "
-        f"provided document. If the answer is not in the document, say so.\n\n"
-        f"Document:\n{document_text}\n\n"
-        f"Question: {question}"
-    )
-
     response = bedrock.invoke_model(
-        modelId=MODEL_ID,
+        modelId="eu.anthropic.claude-haiku-4-5-20251001-v1:0",
         contentType="application/json",
         accept="application/json",
         body=json.dumps({
             "anthropic_version": "bedrock-2023-05-31",
             "max_tokens": 1024,
-            "messages": [{"role": "user", "content": prompt}],
+            "messages": [{"role": "user", "content": (
+                f"You are a helpful assistant. Answer the question based only on the "
+                f"provided document. If the answer is not in the document, say so.\n\n"
+                f"Document:\n{document_text}\n\n"
+                f"Question: {question}"
+            )}],
         }),
     )
 

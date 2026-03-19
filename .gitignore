@@ -8,3 +8,5 @@ cdk.out/
 node_modules/
 lambdas/layer/python/
 .env
+*.pdf
+.claude/settings.local.json

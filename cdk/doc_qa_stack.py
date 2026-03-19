@@ -26,6 +26,12 @@ class DocQaStack(Stack):
             bucket_name=f"doc-qa-uploads-{self.account}",
             removal_policy=RemovalPolicy.DESTROY,
             auto_delete_objects=True,
+            cors=[s3.CorsRule(
+                allowed_methods=[s3.HttpMethods.PUT],
+                allowed_origins=["*"],
+                allowed_headers=["*"],
+                max_age=300,
+            )],
         )
 
         # DynamoDB table for documents
@@ -140,10 +146,27 @@ class DocQaStack(Stack):
             iam.PolicyStatement(
                 actions=["bedrock:InvokeModel"],
                 resources=[
-                    f"arn:aws:bedrock:{self.region}::foundation-model/anthropic.claude-3-sonnet-20240229-v1:0"
+                    f"arn:aws:bedrock:{self.region}::foundation-model/eu.anthropic.claude-haiku-4-5-20251001-v1:0"
                 ],
             )
         )
+
+        # --- Upload Handler Lambda ---
+        upload_handler = _lambda.Function(
+            self, "UploadHandler",
+            function_name="doc-qa-upload-handler",
+            runtime=_lambda.Runtime.PYTHON_3_12,
+            handler="handler.lambda_handler",
+            code=_lambda.Code.from_asset("../lambdas/upload_handler"),
+            timeout=Duration.seconds(10),
+            environment={
+                "UPLOAD_BUCKET": upload_bucket.bucket_name,
+                "POWERTOOLS_SERVICE_NAME": "upload_handler",
+            },
+            layers=[lambda_layer],
+        )
+
+        upload_bucket.grant_put(upload_handler)
 
         # API Gateway
         api = apigw.RestApi(
@@ -157,6 +180,12 @@ class DocQaStack(Stack):
             "POST", apigw.LambdaIntegration(query_handler)
         )
         query_resource.add_cors_preflight(allow_origins=["*"], allow_methods=["POST"])
+
+        upload_resource = api.root.add_resource("upload")
+        upload_resource.add_method(
+            "POST", apigw.LambdaIntegration(upload_handler)
+        )
+        upload_resource.add_cors_preflight(allow_origins=["*"], allow_methods=["POST"])
 
         documents_resource = api.root.add_resource("documents")
         documents_resource.add_method(
